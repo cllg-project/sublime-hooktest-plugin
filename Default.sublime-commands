@@ -1,9 +1,9 @@
 [
-  { "caption": "DigilibLT: Next duplicated citation", "command": "digilibt_dups_next" },
-  { "caption": "DigilibLT: Previous duplicated citation", "command": "digilibt_dups_prev" },
-  { "caption": "DigilibLT: List duplicated citations in this file", "command": "digilibt_dups_list" },
-  { "caption": "DigilibLT: Go to the other occurrence(s)", "command": "digilibt_dups_goto_twin" },
-  { "caption": "DigilibLT: Next file with duplicates", "command": "digilibt_dups_next_file" },
-  { "caption": "DigilibLT: Scan the project folder", "command": "digilibt_dups_project" },
-  { "caption": "DigilibLT: Rescan this file", "command": "digilibt_dups_scan" }
+  { "caption": "CLLG: Next duplicated citation", "command": "digilibt_dups_next" },
+  { "caption": "CLLG: Previous duplicated citation", "command": "digilibt_dups_prev" },
+  { "caption": "CLLG: List duplicated citations in this file", "command": "digilibt_dups_list" },
+  { "caption": "CLLG: Go to the other occurrence(s)", "command": "digilibt_dups_goto_twin" },
+  { "caption": "CLLG: Next file with duplicates", "command": "digilibt_dups_next_file" },
+  { "caption": "CLLG: Scan the project folder", "command": "digilibt_dups_project" },
+  { "caption": "CLLG: Rescan this file", "command": "digilibt_dups_scan" }
 ]

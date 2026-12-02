@@ -1,6 +1,6 @@
-"""DigilibLT: find the exact duplicated citation values (@n) in an XML edition.
+"""CLLG: find the exact duplicated citation values (@n) in an XML edition.
 
-Commands (Command Palette: "DigilibLT: ..."):
+Commands (Command Palette: "CLLG: ..."):
   digilibt_dups_next / _prev    jump to the next / previous duplicated n value
   digilibt_dups_list            quick panel of every duplicated element, with live preview
   digilibt_dups_goto_twin       from the element under the cursor, jump to its other occurrences
@@ -20,7 +20,7 @@ from xml.parsers.expat import ExpatError
 
 KEY = "digilibt_dups"
 STATE = {}          # view id -> {"groups": [...], "flat": [(item, group)], "tick": change_count}
-SETTINGS = "DigilibLT.sublime-settings"
+SETTINGS = "CLLG.sublime-settings"
 
 
 def settings():
@@ -39,7 +39,7 @@ def scan(view, quiet=False):
     except ExpatError as e:
         view.erase_regions(KEY + "_same")
         view.erase_regions(KEY + "_diff")
-        view.set_status(KEY, "DigilibLT: XML error (%s)" % e)
+        view.set_status(KEY, "CLLG: XML error (%s)" % e)
         STATE.pop(view.id(), None)
         return None
     flat = []
@@ -54,11 +54,11 @@ def scan(view, quiet=False):
     view.add_regions(KEY + "_same", same, settings().get("scope_identical", "region.redish"), "circle", flags | sublime.PERSISTENT)
     view.add_regions(KEY + "_diff", diff, settings().get("scope_different", "region.orangish"), "dot", flags | sublime.PERSISTENT)
     if groups:
-        view.set_status(KEY, "DigilibLT: %d duplicated values (%d elements)" % (len(groups), len(flat)))
+        view.set_status(KEY, "CLLG: %d duplicated values (%d elements)" % (len(groups), len(flat)))
     else:
         view.erase_status(KEY)
         if not quiet:
-            sublime.status_message("DigilibLT: no duplicated citation value in this file")
+            sublime.status_message("CLLG: no duplicated citation value in this file")
     return STATE[view.id()]
 
 
@@ -97,7 +97,7 @@ class _Step(sublime_plugin.TextCommand):
     def run(self, edit):
         st = state(self.view)
         if not st or not st["flat"]:
-            sublime.status_message("DigilibLT: no duplicated citation value in this file")
+            sublime.status_message("CLLG: no duplicated citation value in this file")
             return
         flat = st["flat"]
         cur = self.view.sel()[0].begin() if len(self.view.sel()) else 0
@@ -125,7 +125,7 @@ class DigilibtDupsListCommand(sublime_plugin.TextCommand):
     def run(self, edit):
         st = state(self.view)
         if not st or not st["flat"]:
-            sublime.status_message("DigilibLT: no duplicated citation value in this file")
+            sublime.status_message("CLLG: no duplicated citation value in this file")
             return
         view = self.view
         entries = []
@@ -169,7 +169,7 @@ class DigilibtDupsGotoTwinCommand(sublime_plugin.TextCommand):
             prev = [x for x in st["flat"] if x[0].tag_start <= pos]
             here = prev[-1] if prev else None
         if here is None:
-            sublime.status_message("DigilibLT: the cursor is not on a duplicated element")
+            sublime.status_message("CLLG: the cursor is not on a duplicated element")
             return
         item, group = here
         others = [i for i in group.items if i is not item]
@@ -214,7 +214,7 @@ class DigilibtDupsNextFileCommand(sublime_plugin.WindowCommand):
     def run(self):
         files = corpus_files(self.window)
         if not files:
-            sublime.status_message("DigilibLT: no corpus found (set corpus_root in DigilibLT.sublime-settings)")
+            sublime.status_message("CLLG: no corpus found (set corpus_root in CLLG.sublime-settings)")
             return
         sublime.set_timeout_async(lambda: self._go(files), 0)
 
@@ -222,7 +222,7 @@ class DigilibtDupsNextFileCommand(sublime_plugin.WindowCommand):
         cur = self.window.active_view().file_name() if self.window.active_view() else None
         todo = [f for f in files if has_dups(f)]
         if not todo:
-            sublime.status_message("DigilibLT: no duplicated citation left in %d files" % len(files))
+            sublime.status_message("CLLG: no duplicated citation left in %d files" % len(files))
             return
         # files are in report order: take the first one after the current one, else the first
         nxt = todo[0]
@@ -243,7 +243,7 @@ class DigilibtDupsNextFileCommand(sublime_plugin.WindowCommand):
                 return
             scan(view, quiet=True)
             view.run_command("digilibt_dups_next")
-            sublime.status_message("DigilibLT: %d file(s) with duplicates left (this one included)" % left)
+            sublime.status_message("CLLG: %d file(s) with duplicates left (this one included)" % left)
         ready()
 
 
@@ -253,14 +253,14 @@ class DigilibtDupsProjectCommand(sublime_plugin.WindowCommand):
     def run(self, dirs=None):
         root = (dirs or [None])[0] or settings().get("corpus_root") or (self.window.folders() or [None])[0]
         if not root or not os.path.isdir(root):
-            sublime.status_message("DigilibLT: open a folder first")
+            sublime.status_message("CLLG: open a folder first")
             return
         sublime.set_timeout_async(lambda: self._scan(root), 0)
 
     def _scan(self, root):
         def progress(i, n):
             if i % 20 == 0:
-                sublime.set_timeout(lambda: sublime.status_message("DigilibLT: scanning %d/%d ..." % (i, n)), 0)
+                sublime.set_timeout(lambda: sublime.status_message("CLLG: scanning %d/%d ..." % (i, n)), 0)
         results, n = scan_folder(root, progress)
         text = format_results(root, results, n)
         sublime.set_timeout(lambda: self._show(root, text, len(results)), 0)
@@ -268,7 +268,7 @@ class DigilibtDupsProjectCommand(sublime_plugin.WindowCommand):
     def _show(self, root, text, nfiles):
         v = self.window.new_file()
         v.set_scratch(True)
-        v.set_name("DigilibLT duplicates")
+        v.set_name("CLLG duplicates")
         v.assign_syntax("Packages/Default/Find Results.hidden-tmLanguage")
         v.settings().set("digilibt_results_root", root)
         v.settings().set("word_wrap", False)
@@ -276,7 +276,7 @@ class DigilibtDupsProjectCommand(sublime_plugin.WindowCommand):
         v.set_read_only(True)
         v.sel().clear()
         v.sel().add(sublime.Region(0, 0))
-        sublime.status_message("DigilibLT: %d editions with duplicates (Enter / double-click opens a row)" % nfiles)
+        sublime.status_message("CLLG: %d editions with duplicates (Enter / double-click opens a row)" % nfiles)
 
 
 class DigilibtDupsOpenResultCommand(sublime_plugin.TextCommand):

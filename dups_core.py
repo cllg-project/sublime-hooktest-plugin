@@ -172,7 +172,7 @@ def format_results(root, results, n_scanned):
     """Text in the Find Results layout: 'path:' headings, '  line:  text' rows (clickable in Sublime)."""
     ngroups = sum(len(g) for _, g in results)
     nelems = sum(len(g.items) - 1 for _, gs in results for g in gs)
-    lines = ["DigilibLT duplicated citations in %s" % root,
+    lines = ["CLLG duplicated citations in %s" % root,
              "%d of %d editions have duplicates: %d values, %d surplus elements" % (len(results), n_scanned, ngroups, nelems),
              ""]
     for rel, groups in sorted(results, key=lambda r: -sum(len(g.items) for g in r[1])):

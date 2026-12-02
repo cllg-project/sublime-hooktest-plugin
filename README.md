@@ -1,4 +1,4 @@
-# DigilibLT – Sublime Text package
+# CLLG – Sublime Text package
 
 Finds the exact duplicated citation values (`@n`) in the DigilibLT TEI editions, so they can be fixed by hand.
 Same rule as the corpus scripts: inside `<body>`, `div[@n]` / `p[@n]` grouped by (parent element, tag, whitespace-stripped value);
@@ -12,15 +12,15 @@ Underline colours: red = identical text (repeated block), orange = different tex
 | List duplicates of the file (live preview) | `ctrl+alt+shift+l` |
 | Other occurrence(s) of the element under the cursor | `ctrl+alt+shift+t` (also right-click) |
 | Next file of the corpus with duplicates left | `ctrl+alt+shift+f` |
-| **Scan a whole folder**, results in a tab (Enter / double-click opens a row) | `ctrl+alt+shift+p`, palette "DigilibLT: Scan the project folder", or sidebar right-click on a folder |
+| **Scan a whole folder**, results in a tab (Enter / double-click opens a row) | `ctrl+alt+shift+p`, palette "CLLG: Scan the project folder", or sidebar right-click on a folder |
 
-All are in the Command Palette as "DigilibLT: …".
+All are in the Command Palette as "CLLG: …".
 
 ## Install
 ```
-ln -s "$PWD" ~/.config/sublime-text/Packages/DigilibLT
+ln -s "$PWD" ~/.config/sublime-text/Packages/CLLG
 ```
-Set `corpus_root` in `DigilibLT.sublime-settings` (Preferences > Package Settings, or the file itself) if the project folder is not the corpus root;
+Set `corpus_root` in `CLLG.sublime-settings` (Preferences > Package Settings, or the file itself) if the project folder is not the corpus root;
 it must contain `data/` (and optionally `reports/duplicate_refs.tsv`, which speeds up "next file").
 By default the package only acts on `*digilibLT*.xml`; set `"any_xml": true` to use it on any XML file.
 
