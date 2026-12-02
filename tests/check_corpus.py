@@ -1,4 +1,4 @@
-"""python3 tests/test_core.py [corpus_root]  - run the finder on every edition listed in reports/duplicate_refs.tsv and compare counts."""
+"""python3 tests/check_corpus.py [corpus_root]  - run the finder on every edition listed in reports/duplicate_refs.tsv and compare counts."""
 import collections, csv, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from dups_core import find_duplicates

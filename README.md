@@ -26,4 +26,6 @@ it must contain `data/` (and optionally `reports/duplicate_refs.tsv`, which spee
 By default the package only acts on `*digilibLT*.xml`; set `"any_xml": true` to use it on any XML file.
 
 ## Test (outside Sublime)
-`python3 tests/test_core.py /path/to/digiliblt` compares the finder with `reports/duplicate_refs.tsv`.
+`python3 tests/check_corpus.py /path/to/digiliblt` compares the finder with `reports/duplicate_refs.tsv`.
+
+`python -m unittest discover -s tests` runs the self-contained unit tests (also run by GitHub Actions on Python 3.8 and 3.12).
