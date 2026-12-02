@@ -10,11 +10,12 @@ Duplicated values are underlined: red = identical text (repeated block), orange 
 """
 import glob
 import os
+import re
 
 import sublime
 import sublime_plugin
 
-from .dups_core import find_duplicates
+from .dups_core import find_duplicates, scan_folder, format_results
 from xml.parsers.expat import ExpatError
 
 KEY = "digilibt_dups"
@@ -244,6 +245,67 @@ class DigilibtDupsNextFileCommand(sublime_plugin.WindowCommand):
             view.run_command("digilibt_dups_next")
             sublime.status_message("DigilibLT: %d file(s) with duplicates left (this one included)" % left)
         ready()
+
+
+class DigilibtDupsProjectCommand(sublime_plugin.WindowCommand):
+    """Scan a whole folder (sidebar right-click, or the project folder) and show every duplicate in a results tab."""
+
+    def run(self, dirs=None):
+        root = (dirs or [None])[0] or settings().get("corpus_root") or (self.window.folders() or [None])[0]
+        if not root or not os.path.isdir(root):
+            sublime.status_message("DigilibLT: open a folder first")
+            return
+        sublime.set_timeout_async(lambda: self._scan(root), 0)
+
+    def _scan(self, root):
+        def progress(i, n):
+            if i % 20 == 0:
+                sublime.set_timeout(lambda: sublime.status_message("DigilibLT: scanning %d/%d ..." % (i, n)), 0)
+        results, n = scan_folder(root, progress)
+        text = format_results(root, results, n)
+        sublime.set_timeout(lambda: self._show(root, text, len(results)), 0)
+
+    def _show(self, root, text, nfiles):
+        v = self.window.new_file()
+        v.set_scratch(True)
+        v.set_name("DigilibLT duplicates")
+        v.assign_syntax("Packages/Default/Find Results.hidden-tmLanguage")
+        v.settings().set("digilibt_results_root", root)
+        v.settings().set("word_wrap", False)
+        v.run_command("append", {"characters": text})
+        v.set_read_only(True)
+        v.sel().clear()
+        v.sel().add(sublime.Region(0, 0))
+        sublime.status_message("DigilibLT: %d editions with duplicates (Enter / double-click opens a row)" % nfiles)
+
+
+class DigilibtDupsOpenResultCommand(sublime_plugin.TextCommand):
+    """On a results row ('  123:  ...') open the file at that line; on a path heading open the file."""
+
+    def run(self, edit, event=None):
+        v = self.view
+        root = v.settings().get("digilibt_results_root")
+        if event:
+            pt = v.window_to_text((event["x"], event["y"]))
+        else:
+            pt = v.sel()[0].begin()
+        row = v.rowcol(pt)[0]
+        m = re.match(r"\s*(\d+):", v.substr(v.line(pt)))
+        line = int(m.group(1)) if m else 1
+        r = row
+        while r >= 0:
+            t = v.substr(v.line(v.text_point(r, 0)))
+            if t and not t[0].isspace() and t.endswith(":"):
+                path = os.path.join(root, t[:-1])
+                self.view.window().open_file("%s:%d" % (path, line), sublime.ENCODED_POSITION)
+                return
+            r -= 1
+
+    def want_event(self):
+        return True
+
+    def is_enabled(self):
+        return bool(self.view.settings().get("digilibt_results_root"))
 
 
 class DigilibtDupsListener(sublime_plugin.EventListener):

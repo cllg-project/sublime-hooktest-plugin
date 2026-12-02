@@ -1,0 +1,3 @@
+[
+  { "caption": "DigilibLT: find duplicated citations", "command": "digilibt_dups_project", "args": { "dirs": [] } }
+]

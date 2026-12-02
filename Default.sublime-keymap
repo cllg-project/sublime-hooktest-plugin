@@ -3,5 +3,7 @@
   { "keys": ["ctrl+alt+shift+d"], "command": "digilibt_dups_prev", "context": [{ "key": "selector", "operand": "text.xml" }] },
   { "keys": ["ctrl+alt+shift+l"], "command": "digilibt_dups_list", "context": [{ "key": "selector", "operand": "text.xml" }] },
   { "keys": ["ctrl+alt+shift+t"], "command": "digilibt_dups_goto_twin", "context": [{ "key": "selector", "operand": "text.xml" }] },
-  { "keys": ["ctrl+alt+shift+f"], "command": "digilibt_dups_next_file" }
+  { "keys": ["ctrl+alt+shift+f"], "command": "digilibt_dups_next_file" },
+  { "keys": ["ctrl+alt+shift+p"], "command": "digilibt_dups_project" },
+  { "keys": ["enter"], "command": "digilibt_dups_open_result", "context": [{ "key": "setting.digilibt_results_root", "operator": "not_equal", "operand": false }] }
 ]

@@ -12,6 +12,7 @@ Underline colours: red = identical text (repeated block), orange = different tex
 | List duplicates of the file (live preview) | `ctrl+alt+shift+l` |
 | Other occurrence(s) of the element under the cursor | `ctrl+alt+shift+t` (also right-click) |
 | Next file of the corpus with duplicates left | `ctrl+alt+shift+f` |
+| **Scan a whole folder**, results in a tab (Enter / double-click opens a row) | `ctrl+alt+shift+p`, palette "DigilibLT: Scan the project folder", or sidebar right-click on a folder |
 
 All are in the Command Palette as "DigilibLT: …".
 

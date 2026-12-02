@@ -142,3 +142,47 @@ def _tag_end(data, i):
             return j + 1
         j += 1
     return n
+
+
+def scan_folder(root, progress=None):
+    """-> list of (relative path, [Group]) for every XML edition under root that has duplicates.
+    Looks for *lat<N>.xml (the data/ layout) and falls back to every .xml file."""
+    import os
+    paths = []
+    for dp, dn, fn in os.walk(root):
+        dn[:] = [d for d in dn if not d.startswith(".") and d not in ("node_modules", "reports")]
+        paths += [os.path.join(dp, f) for f in fn if f.endswith(".xml")]
+    ed = [p for p in paths if re.search(r"lat\d\.xml$", p)]
+    paths = sorted(ed or paths)
+    out = []
+    for i, p in enumerate(paths):
+        if progress:
+            progress(i, len(paths))
+        try:
+            with open(p, encoding="utf-8") as fh:
+                groups = find_duplicates(fh.read())
+        except (OSError, UnicodeDecodeError, expat.ExpatError):
+            continue
+        if groups:
+            out.append((os.path.relpath(p, root), groups))
+    return out, len(paths)
+
+
+def format_results(root, results, n_scanned):
+    """Text in the Find Results layout: 'path:' headings, '  line:  text' rows (clickable in Sublime)."""
+    ngroups = sum(len(g) for _, g in results)
+    nelems = sum(len(g.items) - 1 for _, gs in results for g in gs)
+    lines = ["DigilibLT duplicated citations in %s" % root,
+             "%d of %d editions have duplicates: %d values, %d surplus elements" % (len(results), n_scanned, ngroups, nelems),
+             ""]
+    for rel, groups in sorted(results, key=lambda r: -sum(len(g.items) for g in r[1])):
+        lines.append("%s:" % rel)
+        rows = []
+        for g in groups:
+            for k, it in enumerate(g.items, 1):
+                rows.append((it.line, "n=%s  %s  %d/%d  %s  %s" % (
+                    g.value, g.kind, k, len(g.items), "identical" if g.identical else "different", it.text[:80])))
+        for ln, txt in sorted(rows):
+            lines.append("%6d:  %s" % (ln, txt))
+        lines.append("")
+    return "\n".join(lines)

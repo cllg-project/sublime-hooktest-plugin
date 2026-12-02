@@ -1,0 +1,4 @@
+[
+  { "button": "button1", "count": 2, "modifiers": [], "press_command": "drag_select", "press_args": { "by": "words" },
+    "command": "digilibt_dups_open_result" }
+]
