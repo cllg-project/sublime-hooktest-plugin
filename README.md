@@ -12,6 +12,7 @@ Underline colours: red = identical text (repeated block), orange = different tex
 | List duplicates of the file (live preview) | `ctrl+alt+shift+l` |
 | Other occurrence(s) of the element under the cursor | `ctrl+alt+shift+t` (also right-click) |
 | Next file of the corpus with duplicates left | `ctrl+alt+shift+f` |
+| **Fix** the duplicated value under the cursor: a-z suffix (keep first / all), renumber its level 1..N, or suffix every duplicate of the file; one undo step | `ctrl+alt+shift+x` |
 | **Scan a whole folder**, results in a tab (Enter / double-click opens a row) | `ctrl+alt+shift+p`, palette "CLLG: Scan the project folder", or sidebar right-click on a folder |
 
 All are in the Command Palette as "CLLG: …".

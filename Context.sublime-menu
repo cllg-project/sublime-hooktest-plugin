@@ -1,4 +1,5 @@
 [
   { "caption": "CLLG: other occurrence(s) of this citation", "command": "digilibt_dups_goto_twin" },
+  { "caption": "CLLG: fix this citation (suffix / renumber)", "command": "digilibt_dups_fix" },
   { "caption": "CLLG: list duplicated citations", "command": "digilibt_dups_list" }
 ]

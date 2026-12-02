@@ -15,7 +15,7 @@ import re
 import sublime
 import sublime_plugin
 
-from .dups_core import find_duplicates, scan_folder, format_results
+from .dups_core import find_duplicates, scan_folder, format_results, suffix_edits, renumber_edits
 from xml.parsers.expat import ExpatError
 
 KEY = "digilibt_dups"
@@ -306,6 +306,59 @@ class DigilibtDupsOpenResultCommand(sublime_plugin.TextCommand):
 
     def is_enabled(self):
         return bool(self.view.settings().get("digilibt_results_root"))
+
+
+class DigilibtDupsApplyCommand(sublime_plugin.TextCommand):
+    """Apply [(start, end, new)] edits to @n values (one undo step)."""
+
+    def run(self, edit, edits):
+        for a, b, new in sorted(edits, reverse=True):
+            self.view.replace(edit, sublime.Region(a, b), new)
+
+
+class DigilibtDupsFixCommand(sublime_plugin.TextCommand):
+    """Fix the duplicated value under the cursor: a-z suffixes, or automatic numbering of its level."""
+
+    def run(self, edit):
+        view = self.view
+        st = state(view)
+        if not st or not st["flat"]:
+            sublime.status_message("CLLG: no duplicated citation value in this file")
+            return
+        pos = view.sel()[0].begin()
+        here = next((x for x in st["flat"] if x[0].tag_start <= pos <= x[0].tag_end), None)
+        if here is None:
+            prev = [x for x in st["flat"] if x[0].tag_start <= pos]
+            here = prev[-1] if prev else st["flat"][0]
+        g = here[1]
+        v = g.value
+        n = len(g.siblings)
+        choices = [
+            ("Suffix, keep the first: %s, %sa, %sb ..." % (v, v, v), lambda: suffix_edits(g, True)),
+            ("Suffix all: %sa, %sb, %sc ..." % (v, v, v), lambda: suffix_edits(g, False)),
+            ("Every duplicated value of this file: keep the first, suffix the others",
+             lambda: [e for gg in st["groups"] for e in suffix_edits(gg, True)]),
+        ]
+        if g.kind != "page":
+            choices.insert(2, ("Renumber this level 1..%d (%d numbered <%s> under %s)" % (
+                n, n, g.kind, g.parent_path or "the body"), lambda: renumber_edits(g)))
+        goto(view, here[0], g, g.items.index(here[0]) + 1, len(g.items))
+
+        def done(i):
+            if i < 0:
+                return
+            edits = choices[i][1]()
+            if not edits:
+                sublime.status_message("CLLG: nothing to change")
+                return
+            view.run_command("digilibt_dups_apply", {"edits": edits})
+            scan(view, quiet=True)
+            sublime.status_message("CLLG: %d value(s) changed (ctrl+z to undo)" % len(edits))
+
+        view.window().show_quick_panel([c[0] for c in choices], done)
+
+    def is_enabled(self):
+        return is_target(self.view)
 
 
 class DigilibtDupsListener(sublime_plugin.EventListener):

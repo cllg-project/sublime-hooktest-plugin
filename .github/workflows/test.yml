@@ -1,0 +1,31 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Sublime Text 4 plugins run on Python 3.8; also check a current version
+        python-version: ["3.8", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Plugin compiles
+        run: python -m py_compile digilibt_dups.py dups_core.py
+      - name: Sublime JSON files are valid
+        run: |
+          python - <<'PY'
+          import glob, json, re
+          for f in glob.glob("*.sublime-commands") + glob.glob("*.sublime-keymap") + glob.glob("*.sublime-menu") + glob.glob("*.sublime-mousemap"):
+              json.loads(re.sub(r"^\s*//.*$", "", open(f, encoding="utf-8").read(), flags=re.M))
+              print("ok", f)
+          PY

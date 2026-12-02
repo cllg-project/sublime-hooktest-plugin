@@ -12,7 +12,7 @@ N_ATTR = re.compile(r"""\sn\s*=\s*(["'])(.*?)\1""", re.S)
 
 
 class Item(object):
-    __slots__ = ("tag_start", "tag_end", "value_start", "value_end", "line", "text", "raw")
+    __slots__ = ("tag_start", "tag_end", "value_start", "value_end", "line", "text", "raw", "parent_key")
 
     def __init__(self, **kw):
         for k, v in kw.items():
@@ -23,6 +23,7 @@ class Group(object):
     def __init__(self, value, kind, parent_path):
         self.value, self.kind, self.parent_path = value, kind, parent_path
         self.items = []
+        self.siblings = []   # every element with an @n of the same kind under the same parent, document order
 
     @property
     def identical(self):
@@ -53,6 +54,7 @@ def find_duplicates(text):
     in_body = [0]
     counter = [0]
     groups = {}
+    sibs = {}
     open_items = []     # (item, group) still collecting text
     state = {}
 
@@ -91,8 +93,9 @@ def find_duplicates(text):
         else:
             vs, ve = start_c, start_c + 1
         item = Item(tag_start=start_c, tag_end=start_c + len(tag_txt), value_start=vs, value_end=ve,
-                    line=parser.CurrentLineNumber, text="", raw=n)
+                    line=parser.CurrentLineNumber, text="", raw=n, parent_key=key_parent)
         key = (key_parent, kind, v)
+        sibs.setdefault((key_parent, kind), []).append(item)
         if key not in groups:
             path = ".".join(strip(x[1]) for x in stack[:-1] if x[2] == "div" and x[1])
             groups[key] = Group(v, kind, path)
@@ -121,6 +124,7 @@ def find_duplicates(text):
         if len(g.items) > 1:
             for it in g.items:
                 it.text = " ".join(it.text.split())[:160]
+            g.siblings = sibs[(g.items[0].parent_key, g.kind)]
             out.append(g)
     out.sort(key=lambda g: g.items[0].tag_start)
     return out
@@ -186,3 +190,43 @@ def format_results(root, results, n_scanned):
             lines.append("%6d:  %s" % (ln, txt))
         lines.append("")
     return "\n".join(lines)
+
+
+def letters(i):
+    """0 -> a, 25 -> z, 26 -> aa ..."""
+    out = ""
+    i += 1
+    while i:
+        i, r = divmod(i - 1, 26)
+        out = chr(97 + r) + out
+    return out
+
+
+def suffix_edits(group, keep_first=True):
+    """[(start, end, new_value)]: 13,13 -> 13,13a (keep_first) or 13a,13b. Replaces the whole @n value."""
+    edits = []
+    for k, it in enumerate(group.items):
+        if keep_first:
+            new = group.value if k == 0 else group.value + letters(k - 1)
+        else:
+            new = group.value + letters(k)
+        edits.append((it.value_start, it.value_end, new))
+    return edits
+
+
+def renumber_edits(group, start=1):
+    """Number the numeric siblings of the group's level 1..N in document order (non-numeric values such as
+    'pr' are left alone). Returns [(start, end, new_value)] for the values that change."""
+    edits, n = [], start
+    for it in group.siblings:
+        if strip(it.raw).isdigit():
+            if strip(it.raw) != str(n):
+                edits.append((it.value_start, it.value_end, str(n)))
+            n += 1
+    return edits
+
+
+def apply_edits(text, edits):
+    for a, b, new in sorted(edits, reverse=True):
+        text = text[:a] + new + text[b:]
+    return text
