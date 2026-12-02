@@ -1,0 +1,4 @@
+[
+  { "caption": "DigilibLT: other occurrence(s) of this citation", "command": "digilibt_dups_goto_twin" },
+  { "caption": "DigilibLT: list duplicated citations", "command": "digilibt_dups_list" }
+]

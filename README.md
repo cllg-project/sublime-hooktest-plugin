@@ -1,0 +1,27 @@
+# DigilibLT – Sublime Text package
+
+Finds the exact duplicated citation values (`@n`) in the DigilibLT TEI editions, so they can be fixed by hand.
+Same rule as the corpus scripts: inside `<body>`, `div[@n]` / `p[@n]` grouped by (parent element, tag, whitespace-stripped value);
+`milestone[@unit='page']` grouped by value when the file declares a page tree. Stdlib only (Sublime's Python 3.8).
+
+Underline colours: red = identical text (repeated block), orange = different text (number clash).
+
+| Command | Keys |
+|---|---|
+| Next / previous duplicate | `ctrl+alt+d` / `ctrl+alt+shift+d` |
+| List duplicates of the file (live preview) | `ctrl+alt+shift+l` |
+| Other occurrence(s) of the element under the cursor | `ctrl+alt+shift+t` (also right-click) |
+| Next file of the corpus with duplicates left | `ctrl+alt+shift+f` |
+
+All are in the Command Palette as "DigilibLT: …".
+
+## Install
+```
+ln -s "$PWD" ~/.config/sublime-text/Packages/DigilibLT
+```
+Set `corpus_root` in `DigilibLT.sublime-settings` (Preferences > Package Settings, or the file itself) if the project folder is not the corpus root;
+it must contain `data/` (and optionally `reports/duplicate_refs.tsv`, which speeds up "next file").
+By default the package only acts on `*digilibLT*.xml`; set `"any_xml": true` to use it on any XML file.
+
+## Test (outside Sublime)
+`python3 tests/test_core.py /path/to/digiliblt` compares the finder with `reports/duplicate_refs.tsv`.

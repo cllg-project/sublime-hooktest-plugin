@@ -1,0 +1,8 @@
+{
+  // Root of the corpus checkout (contains data/ and reports/). Empty = first folder of the window.
+  "corpus_root": "",
+  // Also activate on any .xml file, not only *digilibLT*.xml
+  "any_xml": false,
+  "scope_identical": "region.redish",
+  "scope_different": "region.orangish"
+}

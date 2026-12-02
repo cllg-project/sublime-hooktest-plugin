@@ -1,0 +1,7 @@
+[
+  { "keys": ["ctrl+alt+d"], "command": "digilibt_dups_next", "context": [{ "key": "selector", "operand": "text.xml" }] },
+  { "keys": ["ctrl+alt+shift+d"], "command": "digilibt_dups_prev", "context": [{ "key": "selector", "operand": "text.xml" }] },
+  { "keys": ["ctrl+alt+shift+l"], "command": "digilibt_dups_list", "context": [{ "key": "selector", "operand": "text.xml" }] },
+  { "keys": ["ctrl+alt+shift+t"], "command": "digilibt_dups_goto_twin", "context": [{ "key": "selector", "operand": "text.xml" }] },
+  { "keys": ["ctrl+alt+shift+f"], "command": "digilibt_dups_next_file" }
+]
